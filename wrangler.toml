@@ -26,7 +26,7 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "fbill"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "13d6f2d9-0011-4699-a1fa-400d335ff791"
 
 [[r2_buckets]]
 binding = "PHOTOS"
