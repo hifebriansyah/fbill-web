@@ -1,0 +1,41 @@
+name = "fbill-worker"
+main = "build/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = false
+routes = [{ pattern = "fbill.situs.id", custom_domain = true }]
+
+[build]
+command = "tools/build.sh"
+
+[placement]
+region = "aws:ap-southeast-1"
+
+[vars]
+# Reads the photo. The cheapest Workers AI model that read every test bill right: 8 to 29 neurons a bill.
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# Scans a day (from 07:00 to 07:00 in Jakarta, like the free neurons): of everybody together, and of one person.
+SCANS_A_DAY = "100"
+SCANS_A_DAY_EACH = "30"
+# Photos kept a day, also the ones that wait for a scan: they fill the storage.
+PHOTOS_A_DAY = "400"
+PHOTOS_A_DAY_EACH = "60"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fbill"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "fbill-photos"
+
+# At most 90 requests a minute from one IP address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "3701"
+simple = { limit = 90, period = 60 }
+
+# Secret SESSION_SECRET: the SITUS_SESSION_SECRET of ../auth, to read who is signed in. tools/deploy.sh sets it.
